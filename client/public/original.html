@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,7 +53,6 @@
   .rain-canvas {
     position:fixed; inset:0; z-index:0; pointer-events:none;
   }
-  /* Animated cloud burst in the corner */
   .cloud {
     position:fixed; top:-30px; left:-40px; z-index:0; pointer-events:none;
     opacity:.55; animation:cloudDrift 40s linear infinite;
@@ -61,7 +61,6 @@
   @keyframes cloudDrift {
     0% { transform:translateX(0);} 50% { transform:translateX(120px);} 100% { transform:translateX(0);}
   }
-  /* Puddle ripples at the bottom */
   .puddle {
     position:fixed; bottom:-40px; left:0; right:0; height:120px;
     z-index:0; pointer-events:none;
@@ -69,7 +68,6 @@
   }
   header, .screen, footer { position:relative; z-index:1; }
 
-  /* ---- Header ---- */
   header {
     display:flex; align-items:center; justify-content:space-between;
     padding:22px 40px; max-width:1400px; margin:0 auto;
@@ -94,12 +92,10 @@
   }
   .lang-pill:hover { background:var(--ink); color:var(--paper); }
 
-  /* ---- Screens ---- */
   .screen { display:none; padding:20px 40px 80px; max-width:1400px; margin:0 auto; }
   .screen.active { display:block; animation:fadeUp .6s ease both; }
   @keyframes fadeUp { from { opacity:0; transform:translateY(14px);} to { opacity:1; transform:none;} }
 
-  /* ---- Language selection ---- */
   #langScreen { text-align:left; padding-top:6vh; }
   .eyebrow {
     font-size:12px; letter-spacing:.4em; text-transform:uppercase;
@@ -146,7 +142,6 @@
   }
   .lang-card:hover .arrow { transform:none; opacity:1; }
 
-  /* ---- Topic grid ---- */
   .top-bar {
     display:flex; align-items:center; justify-content:space-between;
     margin:14px 0 40px;
@@ -207,7 +202,6 @@
     font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
   }
 
-  /* ---- Video screen ---- */
   .video-wrap {
     display:grid; grid-template-columns:2fr 1fr; gap:28px;
     align-items:start;
@@ -288,6 +282,7 @@
 <div class="bg-layer" id="bgLayer"></div>
 <div class="bg-image" id="bgImage"></div>
 <canvas id="rainCanvas" class="rain-canvas"></canvas>
+
 <svg class="cloud" width="220" height="90" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg">
   <g fill="#c9d6de">
     <ellipse cx="60" cy="55" rx="55" ry="28"/>
@@ -295,6 +290,7 @@
     <ellipse cx="160" cy="55" rx="45" ry="25"/>
   </g>
 </svg>
+
 <svg class="cloud two" width="260" height="100" viewBox="0 0 260 100" xmlns="http://www.w3.org/2000/svg">
   <g fill="#b8c8d1">
     <ellipse cx="70" cy="60" rx="60" ry="30"/>
@@ -302,6 +298,7 @@
     <ellipse cx="190" cy="60" rx="55" ry="28"/>
   </g>
 </svg>
+
 <div class="puddle"></div>
 <div class="grain"></div>
 
@@ -315,7 +312,6 @@
   </button>
 </header>
 
-<!-- ================= LANGUAGE SELECTION ================= -->
 <section id="langScreen" class="screen active">
   <div class="eyebrow">Rainwater Harvesting · जल संचयन</div>
   <h2 class="hero-title">Learn to <em>catch the rain</em>,<br/>save every drop.</h2>
@@ -323,7 +319,6 @@
   <div class="lang-grid" id="langGrid"></div>
 </section>
 
-<!-- ================= TOPIC GRID ================= -->
 <section id="topicScreen" class="screen">
   <div class="top-bar">
     <button class="back-btn" onclick="showLangScreen()">
@@ -337,7 +332,6 @@
   <div class="topic-grid" id="topicGrid"></div>
 </section>
 
-<!-- ================= VIDEO SCREEN ================= -->
 <section id="videoScreen" class="screen">
   <div class="top-bar">
     <button class="back-btn" onclick="showTopicScreen()">
@@ -390,10 +384,11 @@
   function resize(){
     W = canvas.width = window.innerWidth;
     H = canvas.height = window.innerHeight;
-    const count = Math.floor(W/5); // heavy rain density
+    const count = Math.floor(W/5);
     drops = [];
     for(let i=0;i<count;i++) drops.push(newDrop(true));
   }
+
   function newDrop(rand){
     return {
       x: Math.random()*W,
@@ -404,12 +399,14 @@
       opacity: 0.35 + Math.random()*0.35
     };
   }
+
   function addSplash(x){
     splashes.push({x, y:H-30, r:1, life:1});
   }
+
   function tick(){
     ctx.clearRect(0,0,W,H);
-    // drops
+
     for(const d of drops){
       ctx.strokeStyle = `rgba(120,170,200,${d.opacity})`;
       ctx.lineWidth = d.thickness;
@@ -417,14 +414,16 @@
       ctx.moveTo(d.x, d.y);
       ctx.lineTo(d.x - d.len*0.15, d.y + d.len);
       ctx.stroke();
+
       d.y += d.speed;
       d.x -= d.speed*0.15;
+
       if(d.y > H-30){
         if(Math.random() < 0.35) addSplash(d.x);
         Object.assign(d, newDrop(false));
       }
     }
-    // splashes
+
     for(let i=splashes.length-1; i>=0; i--){
       const s = splashes[i];
       ctx.strokeStyle = `rgba(120,170,200,${0.5*s.life})`;
@@ -432,11 +431,16 @@
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
       ctx.stroke();
-      s.r += 0.6; s.life -= 0.04;
+
+      s.r += 0.6;
+      s.life -= 0.04;
+
       if(s.life <= 0) splashes.splice(i,1);
     }
+
     requestAnimationFrame(tick);
   }
+
   window.addEventListener('resize', resize);
   resize();
   tick();
@@ -445,9 +449,11 @@
 /* =============== SVG THUMBNAIL GENERATOR =============== */
 function svgThumb(id, accent){
   const sky = '#bcd4e2';
+
   const drops = Array.from({length:14}, (_,i)=>{
     const x = (i*30 + (i%2?15:0))%400;
     const delay = (i*0.13).toFixed(2);
+
     return `<line x1="${x}" y1="0" x2="${x-6}" y2="18" stroke="#5a94b8" stroke-width="1.6" stroke-linecap="round" opacity=".85">
               <animate attributeName="y1" from="-20" to="120" dur="0.9s" begin="${delay}s" repeatCount="indefinite"/>
               <animate attributeName="y2" from="0" to="140" dur="0.9s" begin="${delay}s" repeatCount="indefinite"/>
@@ -455,6 +461,7 @@ function svgThumb(id, accent){
   }).join('');
 
   let scene = '';
+
   if(id==='rooftop'){
     scene = `
       <rect x="80" y="130" width="240" height="90" fill="#f2e6d0"/>
@@ -462,12 +469,11 @@ function svgThumb(id, accent){
       <rect x="140" y="160" width="40" height="60" fill="#8a5a2b"/>
       <rect x="220" y="160" width="30" height="30" fill="#a8c8dc"/>
       <rect x="270" y="160" width="30" height="30" fill="#a8c8dc"/>
-      <!-- gutter + downpipe -->
       <rect x="70" y="128" width="260" height="6" fill="#0e3b3b"/>
       <rect x="320" y="130" width="6" height="90" fill="#0e3b3b"/>
-      <!-- tank -->
       <rect x="300" y="200" width="50" height="30" rx="4" fill="#2b7a9b"/>
       <ellipse cx="325" cy="200" rx="25" ry="5" fill="#3d95b5"/>`;
+
   } else if(id==='rechargepit'){
     scene = `
       <rect x="0" y="170" width="400" height="60" fill="#c9a97a"/>
@@ -477,9 +483,9 @@ function svgThumb(id, accent){
       <circle cx="230" cy="205" r="7" fill="#5a3a1a"/>
       <circle cx="185" cy="225" r="4" fill="#6a4020"/>
       <circle cx="215" cy="228" r="5" fill="#6a4020"/>
-      <!-- inlet pipe -->
       <rect x="60" y="150" width="70" height="10" fill="#0e3b3b"/>
       <path d="M120 160 L140 175" stroke="#2b7a9b" stroke-width="3"/>`;
+
   } else if(id==='checkdam'){
     scene = `
       <path d="M0 200 Q100 180 200 200 T400 200 L400 240 L0 240 Z" fill="${accent}"/>
@@ -487,6 +493,7 @@ function svgThumb(id, accent){
       <rect x="170" y="130" width="60" height="10" fill="#0e3b3b"/>
       <path d="M0 180 Q100 160 170 165 L170 200 Q100 200 0 210 Z" fill="#4a90a8" opacity=".8"/>
       <path d="M230 220 Q315 235 400 230 L400 240 L230 240 Z" fill="#4a90a8" opacity=".6"/>`;
+
   } else if(id==='percolation'){
     scene = `
       <rect x="0" y="180" width="400" height="60" fill="#c9a97a"/>
@@ -494,39 +501,35 @@ function svgThumb(id, accent){
       <ellipse cx="200" cy="180" rx="170" ry="30" fill="none" stroke="#0e3b3b" stroke-width="2"/>
       <ellipse cx="160" cy="175" rx="30" ry="4" fill="#a8d0e0" opacity=".7"/>
       <ellipse cx="240" cy="182" rx="40" ry="5" fill="#a8d0e0" opacity=".6"/>
-      <!-- percolation arrows -->
       <path d="M120 200 L120 225" stroke="#0e3b3b" stroke-width="2" stroke-dasharray="3 3"/>
       <path d="M200 205 L200 230" stroke="#0e3b3b" stroke-width="2" stroke-dasharray="3 3"/>
       <path d="M280 200 L280 225" stroke="#0e3b3b" stroke-width="2" stroke-dasharray="3 3"/>`;
+
   } else if(id==='surface'){
     scene = `
       <rect x="0" y="180" width="400" height="60" fill="#a8a090"/>
       <path d="M0 180 L400 180" stroke="#6a6050" stroke-width="2"/>
-      <!-- water flowing -->
       <path d="M0 175 Q100 170 200 175 T400 175" stroke="#2b7a9b" stroke-width="4" fill="none"/>
       <path d="M0 168 Q100 163 200 168 T400 168" stroke="#4a90a8" stroke-width="2" fill="none"/>
-      <!-- grate/inlet -->
       <rect x="300" y="175" width="50" height="10" fill="#0e3b3b"/>
       <line x1="308" y1="175" x2="308" y2="185" stroke="#c9a97a" stroke-width="1"/>
       <line x1="318" y1="175" x2="318" y2="185" stroke="#c9a97a" stroke-width="1"/>
       <line x1="328" y1="175" x2="328" y2="185" stroke="#c9a97a" stroke-width="1"/>
       <line x1="338" y1="175" x2="338" y2="185" stroke="#c9a97a" stroke-width="1"/>
-      <!-- building -->
       <rect x="40" y="120" width="80" height="60" fill="#e6b34a"/>
       <rect x="55" y="140" width="15" height="15" fill="#a8c8dc"/>
       <rect x="90" y="140" width="15" height="15" fill="#a8c8dc"/>`;
+
   } else if(id==='farm'){
     scene = `
       <path d="M0 200 Q200 170 400 200 L400 240 L0 240 Z" fill="#7a9a4a"/>
       <ellipse cx="200" cy="200" rx="110" ry="25" fill="#2b7a9b"/>
       <ellipse cx="200" cy="200" rx="110" ry="25" fill="none" stroke="#0e3b3b" stroke-width="2"/>
       <ellipse cx="170" cy="197" rx="20" ry="3" fill="#a8d0e0" opacity=".8"/>
-      <!-- crops -->
       <g fill="#4a7a2a">
         <path d="M40 200 L45 175 L50 200 Z"/><path d="M60 200 L65 178 L70 200 Z"/>
         <path d="M330 200 L335 175 L340 200 Z"/><path d="M350 200 L355 178 L360 200 Z"/>
       </g>
-      <!-- sun -->
       <circle cx="340" cy="60" r="20" fill="#e6b34a"/>`;
   }
 
@@ -541,17 +544,18 @@ function svgThumb(id, accent){
     ${drops}
     ${scene}
   </svg>`;
+
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
 
 /* =============== TRANSLATIONS =============== */
 const LANGS = [
-  { code:'en', native:'English',   en:'English',   query:'rainwater harvesting explained' },
-  { code:'hi', native:'हिन्दी',      en:'Hindi',     query:'वर्षा जल संचयन' },
-  { code:'ta', native:'தமிழ்',      en:'Tamil',     query:'மழை நீர் சேமிப்பு' },
-  { code:'te', native:'తెలుగు',     en:'Telugu',    query:'వర్షపు నీటి సంరక్షణ' },
-  { code:'bn', native:'বাংলা',       en:'Bengali',   query:'বৃষ্টির জল সংরক্ষণ' },
-  { code:'mr', native:'मराठी',      en:'Marathi',   query:'पावसाचे पाणी संकलन' }
+  { code:'en', native:'English', en:'English', query:'rainwater harvesting explained' },
+  { code:'hi', native:'हिन्दी', en:'Hindi', query:'वर्षा जल संचयन' },
+  { code:'ta', native:'தமிழ்', en:'Tamil', query:'மழை நீர் சேமிப்பு' },
+  { code:'te', native:'తెలుగు', en:'Telugu', query:'వర్షపు నీటి సంరక్షణ' },
+  { code:'bn', native:'বাংলা', en:'Bengali', query:'বৃষ্টির জল সংরক্ষণ' },
+  { code:'mr', native:'मराठी', en:'Marathi', query:'पावसाचे पाणी संकलन' }
 ];
 
 const UI = {
@@ -575,7 +579,7 @@ const UI = {
        playlistTag:'प्लेलिस्ट', watchYt:'YouTube वर पूर्ण प्लेलिस्ट पहा' }
 };
 
-/* Each topic has: id, theme color, thumbnail image, background image, translations, search query */
+/* =============== TOPICS =============== */
 const TOPICS = [
   {
     id:'rooftop',
@@ -714,9 +718,46 @@ const TOPICS = [
 /* =============== STATE =============== */
 let currentLang = 'en';
 
+/* =============== BACKEND ACTIVITY TRACKING =============== */
+
+// Read the backend URL from the parent React application.
+// Use the Render URL as a fallback when opened directly.
+const JALVIDYA_API_URL =
+  (window.parent && window.parent !== window && window.parent.JALVIDYA_API_URL) ||
+  'https://jalvidya-1.onrender.com';
+
+// Save language and topic activity to the backend.
+async function saveActivity(topic = null) {
+  try {
+    const response = await fetch(`${JALVIDYA_API_URL}/api/activity`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        language: currentLang,
+        topic: topic
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+
+    console.log('JalVidya activity saved:', {
+      language: currentLang,
+      topic: topic
+    });
+
+  } catch (error) {
+    console.error('Could not save activity:', error);
+  }
+}
+
 /* =============== RENDER =============== */
 function renderLangGrid(){
   const g = document.getElementById('langGrid');
+
   g.innerHTML = LANGS.map(l => `
     <div class="lang-card" data-testid="lang-card-${l.code}" onclick="selectLanguage('${l.code}')">
       <div class="native">${l.native}</div>
@@ -728,6 +769,7 @@ function renderLangGrid(){
 
 function renderTopics(){
   const ui = UI[currentLang];
+
   document.getElementById('topicEyebrow').textContent = ui.eyebrow;
   document.getElementById('topicTitle').textContent = ui.title;
   document.getElementById('topicSub').textContent = ui.sub;
@@ -736,8 +778,10 @@ function renderTopics(){
   document.getElementById('langPillText').textContent = ui.change;
 
   const g = document.getElementById('topicGrid');
+
   g.innerHTML = TOPICS.map(tp => {
     const t = tp.t[currentLang];
+
     return `
       <div class="topic" data-testid="topic-card-${tp.id}" onclick="openTopic('${tp.id}')">
         <div class="thumb" style="background-image:url(&quot;${svgThumb(tp.id, tp.accent)}&quot;)">
@@ -755,8 +799,14 @@ function renderTopics(){
 }
 
 function openTopic(id){
-  fetch('/api/activity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: currentLang, topic: id }) }).catch(err => console.warn('Activity could not be saved:', err));
   const tp = TOPICS.find(x => x.id === id);
+
+  // Prevent errors if an invalid topic ID is received.
+  if (!tp) return;
+
+  // Save the selected topic in the backend.
+  saveActivity(id);
+
   const t = tp.t[currentLang];
   const ui = UI[currentLang];
   const langObj = LANGS.find(l => l.code === currentLang);
@@ -770,7 +820,6 @@ function openTopic(id){
   document.getElementById('videoYtLink').href = ytUrl;
   document.getElementById('videoYtLinkText').textContent = ui.watchYt;
 
-  // Update the poster
   document.getElementById('posterBg').style.backgroundImage = `url("${svgThumb(tp.id, tp.accent)}")`;
   document.getElementById('posterEyebrow').textContent = ui.playlistTag + ' · ' + tp.tag;
   document.getElementById('posterTitle').textContent = t.name;
@@ -780,8 +829,10 @@ function openTopic(id){
   setBackground(tp.bg, tp.accent);
   showScreen('videoScreen');
 }
+
 function openYouTube(){
   const url = document.getElementById('videoPoster').dataset.href;
+
   if(url) window.open(url, '_blank', 'noopener');
 }
 
@@ -789,15 +840,18 @@ function openYouTube(){
 function setBackground(url, accent){
   const img = document.getElementById('bgImage');
   const layer = document.getElementById('bgLayer');
+
   if(url){
     img.style.backgroundImage = `url('${url}')`;
     img.classList.add('show');
+
     layer.style.background = `
       radial-gradient(900px 600px at 15% 0%, ${accent}22 0%, transparent 60%),
       radial-gradient(900px 700px at 110% 20%, ${accent}18 0%, transparent 55%),
       linear-gradient(180deg,#f7f2e8 0%,#eee6d4 100%)`;
   } else {
     img.classList.remove('show');
+
     layer.style.background = `
       radial-gradient(1200px 700px at 15% -10%, #cfe6d7 0%, transparent 55%),
       radial-gradient(900px 700px at 110% 10%, #cfe0ea 0%, transparent 55%),
@@ -811,22 +865,29 @@ function showScreen(id){
   document.getElementById(id).classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
 }
+
 function showLangScreen(){
   document.getElementById('langPill').style.display = 'none';
   setBackground(null,null);
   showScreen('langScreen');
 }
+
 function showTopicScreen(){
   setBackground(null,null);
   showScreen('topicScreen');
 }
+
 function selectLanguage(code){
-  fetch('/api/activity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: code, topic: null }) }).catch(err => console.warn('Activity could not be saved:', err));
   currentLang = code;
+
   document.documentElement.setAttribute('lang', code);
   document.getElementById('langPill').style.display = 'inline-block';
+
   renderTopics();
   showScreen('topicScreen');
+
+  // Save the selected language in the backend.
+  saveActivity(null);
 }
 
 /* =============== INIT =============== */
@@ -834,4 +895,3 @@ renderLangGrid();
 </script>
 </body>
 </html>
-
