@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rainwater Harvesting — Learn in Your Language</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;800&family=Noto+Sans:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink:#0b2a2a;
+    --paper:#f4efe6;
+    --moss:#3d6b4f;
+    --deep:#0e3b3b;
+    --rain:#2b7a9b;
+    --clay:#b3623a;
+    --sun:#e6b34a;
+    --shadow:0 20px 60px rgba(10,30,40,.18);
+    --radius:22px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body {
+    font-family:'Noto Sans','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Bengali', system-ui, sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    overflow-x:hidden;
+    min-height:100vh;
+    position:relative;
+  }
+  .bg-layer {
+    position:fixed; inset:0; z-index:-2;
+    background:
+      radial-gradient(1200px 700px at 15% -10%, #cfe6d7 0%, transparent 55%),
+      radial-gradient(900px 700px at 110% 10%, #cfe0ea 0%, transparent 55%),
+      linear-gradient(180deg,#f7f2e8 0%,#eee6d4 100%);
+    transition:background 900ms ease;
+  }
+  .bg-image {
+    position:fixed; inset:0; z-index:-1;
+    background-position:center; background-size:cover;
+    opacity:0; transition:opacity 900ms ease;
+    filter:saturate(.95);
+  }
+  .bg-image.show { opacity:.35; }
+  .grain {
+    position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.15 0 0 0 0 0.10 0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity:.08;
+  }
+  .rain-canvas {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+  /* Animated cloud burst in the corner */
+  .cloud {
+    position:fixed; top:-30px; left:-40px; z-index:0; pointer-events:none;
+    opacity:.55; animation:cloudDrift 40s linear infinite;
+  }
+  .cloud.two { top:20px; left:auto; right:-60px; animation-duration:55s; animation-direction:reverse; opacity:.4; }
+  @keyframes cloudDrift {
+    0% { transform:translateX(0);} 50% { transform:translateX(120px);} 100% { transform:translateX(0);}
+  }
+  /* Puddle ripples at the bottom */
+  .puddle {
+    position:fixed; bottom:-40px; left:0; right:0; height:120px;
+    z-index:0; pointer-events:none;
+    background:linear-gradient(180deg, transparent, rgba(43,122,155,.18));
+  }
+  header, .screen, footer { position:relative; z-index:1; }
+
+  /* ---- Header ---- */
+  header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 40px; max-width:1400px; margin:0 auto;
+  }
+  .brand {
+    display:flex; align-items:center; gap:14px;
+    font-family:'Fraunces', serif; font-weight:800; letter-spacing:-.02em;
+  }
+  .brand .drop {
+    width:34px; height:34px; border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg);
+    background:linear-gradient(160deg,#2b7a9b,#0e3b3b);
+    box-shadow:inset -4px -4px 10px rgba(255,255,255,.25);
+  }
+  .brand h1 { font-size:22px; }
+  .brand h1 span { color:var(--rain); }
+  .lang-pill {
+    padding:8px 16px; border-radius:999px; border:1px solid rgba(11,42,42,.2);
+    background:rgba(255,255,255,.55); backdrop-filter:blur(10px);
+    font-weight:600; font-size:13px; cursor:pointer;
+    transition:all .25s ease;
+  }
+  .lang-pill:hover { background:var(--ink); color:var(--paper); }
+
+  /* ---- Screens ---- */
+  .screen { display:none; padding:20px 40px 80px; max-width:1400px; margin:0 auto; }
+  .screen.active { display:block; animation:fadeUp .6s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px);} to { opacity:1; transform:none;} }
+
+  /* ---- Language selection ---- */
+  #langScreen { text-align:left; padding-top:6vh; }
+  .eyebrow {
+    font-size:12px; letter-spacing:.4em; text-transform:uppercase;
+    color:var(--moss); font-weight:700; margin-bottom:18px;
+  }
+  .hero-title {
+    font-family:'Fraunces', serif; font-weight:800;
+    font-size:clamp(38px, 6vw, 76px); line-height:1.02;
+    letter-spacing:-.02em; margin-bottom:14px;
+  }
+  .hero-title em { font-style:italic; color:var(--rain); }
+  .hero-sub {
+    max-width:640px; font-size:17px; line-height:1.55;
+    color:#2a4a4a; margin-bottom:44px;
+  }
+  .lang-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px; max-width:1100px;
+  }
+  .lang-card {
+    padding:26px 24px; border-radius:var(--radius);
+    background:rgba(255,255,255,.65); backdrop-filter:blur(14px);
+    border:1px solid rgba(11,42,42,.08);
+    cursor:pointer; transition:all .35s cubic-bezier(.2,.8,.2,1);
+    display:flex; flex-direction:column; gap:8px;
+    position:relative; overflow:hidden;
+  }
+  .lang-card:hover {
+    transform:translateY(-6px);
+    box-shadow:var(--shadow);
+    border-color:var(--rain);
+  }
+  .lang-card .native {
+    font-family:'Fraunces', serif; font-weight:800; font-size:30px;
+    letter-spacing:-.01em;
+  }
+  .lang-card .en { font-size:13px; color:var(--moss); font-weight:600; letter-spacing:.15em; text-transform:uppercase; }
+  .lang-card .arrow {
+    position:absolute; right:20px; bottom:20px;
+    width:34px; height:34px; border-radius:50%;
+    background:var(--ink); color:var(--paper);
+    display:grid; place-items:center; font-size:14px;
+    transform:translateX(6px); opacity:0; transition:all .35s;
+  }
+  .lang-card:hover .arrow { transform:none; opacity:1; }
+
+  /* ---- Topic grid ---- */
+  .top-bar {
+    display:flex; align-items:center; justify-content:space-between;
+    margin:14px 0 40px;
+  }
+  .back-btn {
+    display:inline-flex; align-items:center; gap:10px;
+    padding:10px 18px; border-radius:999px; border:1px solid rgba(11,42,42,.2);
+    background:rgba(255,255,255,.5); backdrop-filter:blur(8px);
+    cursor:pointer; font-weight:600; font-size:14px;
+    transition:all .25s;
+  }
+  .back-btn:hover { background:var(--ink); color:var(--paper); }
+  .section-title {
+    font-family:'Fraunces', serif; font-weight:800;
+    font-size:clamp(30px,4vw,52px); line-height:1.05;
+    letter-spacing:-.02em; margin:8px 0 8px;
+  }
+  .section-sub { color:#2a4a4a; margin-bottom:36px; max-width:640px; }
+  .topic-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:22px;
+  }
+  .topic {
+    border-radius:var(--radius); overflow:hidden;
+    background:#fff; cursor:pointer;
+    box-shadow:0 6px 24px rgba(10,30,40,.08);
+    transition:transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
+    display:flex; flex-direction:column;
+    border:1px solid rgba(11,42,42,.06);
+  }
+  .topic:hover { transform:translateY(-8px); box-shadow:var(--shadow); }
+  .thumb {
+    height:190px; background-size:cover; background-position:center;
+    position:relative;
+  }
+  .thumb::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, transparent 40%, rgba(14,59,59,.55));
+  }
+  .thumb .play {
+    position:absolute; right:16px; bottom:16px;
+    width:52px; height:52px; border-radius:50%;
+    background:var(--paper); display:grid; place-items:center;
+    z-index:2; transition:transform .35s;
+  }
+  .topic:hover .thumb .play { transform:scale(1.08); }
+  .thumb .play svg { width:20px; height:20px; margin-left:3px; }
+  .topic-body { padding:20px 22px 22px; }
+  .topic-body h3 {
+    font-family:'Fraunces', serif; font-weight:700; font-size:22px;
+    letter-spacing:-.01em; margin-bottom:8px;
+  }
+  .topic-body p { font-size:14px; color:#3a5555; line-height:1.5; }
+  .tag {
+    display:inline-block; margin-top:14px;
+    padding:5px 12px; border-radius:999px;
+    background:rgba(43,122,155,.12); color:var(--rain);
+    font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  }
+
+  /* ---- Video screen ---- */
+  .video-wrap {
+    display:grid; grid-template-columns:2fr 1fr; gap:28px;
+    align-items:start;
+  }
+  @media (max-width:960px){ .video-wrap { grid-template-columns:1fr; } }
+  .video-frame {
+    aspect-ratio:16/9; width:100%;
+    border-radius:var(--radius); overflow:hidden;
+    box-shadow:var(--shadow);
+    background:#000;
+  }
+  .video-frame iframe { width:100%; height:100%; border:0; }
+  .video-frame { position:relative; cursor:pointer; }
+  .poster-bg {
+    position:absolute; inset:0; background-size:cover; background-position:center;
+    transition:transform .6s ease;
+  }
+  .video-frame:hover .poster-bg { transform:scale(1.04); }
+  .poster-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(14,59,59,.15) 0%, rgba(14,59,59,.55) 60%, rgba(14,59,59,.85) 100%);
+    display:flex; flex-direction:column; justify-content:flex-end; padding:32px;
+    color:#fff; overflow:hidden;
+  }
+  .poster-play {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:88px; height:88px; border-radius:50%;
+    background:rgba(255,255,255,.15); backdrop-filter:blur(10px);
+    border:2px solid rgba(255,255,255,.7);
+    display:grid; place-items:center;
+    box-shadow:0 12px 40px rgba(0,0,0,.35);
+    transition:transform .35s ease, background .3s;
+    z-index:2;
+  }
+  .poster-play svg { width:36px; height:36px; margin-left:5px; }
+  .video-frame:hover .poster-play { transform:translate(-50%,-50%) scale(1.1); background:rgba(220,50,50,.9); border-color:rgba(220,50,50,.9); }
+  .poster-eyebrow { font-size:11px; letter-spacing:.3em; font-weight:700; text-transform:uppercase; opacity:.85; margin-bottom:8px; }
+  .poster-title { font-family:'Fraunces',serif; font-weight:800; font-size:32px; line-height:1.05; letter-spacing:-.01em; margin-bottom:6px; }
+  .poster-sub { font-size:14px; opacity:.85; }
+  .poster-rain { position:absolute; inset:0; pointer-events:none; z-index:1; }
+  .desc-card {
+    padding:26px; border-radius:var(--radius);
+    background:rgba(255,255,255,.72); backdrop-filter:blur(14px);
+    border:1px solid rgba(11,42,42,.08);
+  }
+  .desc-card h2 {
+    font-family:'Fraunces', serif; font-weight:800;
+    font-size:28px; letter-spacing:-.01em; margin-bottom:10px;
+  }
+  .desc-card .meta { font-size:12px; color:var(--moss); font-weight:700; letter-spacing:.2em; text-transform:uppercase; margin-bottom:14px;}
+  .desc-card p { font-size:15px; line-height:1.6; color:#243c3c; }
+  .facts {
+    margin-top:18px; padding-top:16px; border-top:1px dashed rgba(11,42,42,.15);
+    display:grid; gap:10px;
+  }
+  .facts div { display:flex; gap:10px; align-items:flex-start; font-size:14px; }
+  .facts div::before {
+    content:''; flex:none; width:7px; height:7px; border-radius:50%;
+    background:var(--rain); margin-top:8px;
+  }
+  .yt-link {
+    display:inline-flex; align-items:center; gap:8px;
+    margin-top:20px; padding:11px 18px; border-radius:999px;
+    background:var(--ink); color:var(--paper);
+    font-weight:600; font-size:14px; text-decoration:none;
+    transition:all .25s;
+  }
+  .yt-link:hover { background:var(--rain); }
+
+  footer {
+    padding:30px 40px; max-width:1400px; margin:0 auto;
+    font-size:13px; color:#3a5555; opacity:.8;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer" id="bgLayer"></div>
+<div class="bg-image" id="bgImage"></div>
+<canvas id="rainCanvas" class="rain-canvas"></canvas>
+<svg class="cloud" width="220" height="90" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#c9d6de">
+    <ellipse cx="60" cy="55" rx="55" ry="28"/>
+    <ellipse cx="110" cy="45" rx="55" ry="35"/>
+    <ellipse cx="160" cy="55" rx="45" ry="25"/>
+  </g>
+</svg>
+<svg class="cloud two" width="260" height="100" viewBox="0 0 260 100" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#b8c8d1">
+    <ellipse cx="70" cy="60" rx="60" ry="30"/>
+    <ellipse cx="130" cy="48" rx="60" ry="38"/>
+    <ellipse cx="190" cy="60" rx="55" ry="28"/>
+  </g>
+</svg>
+<div class="puddle"></div>
+<div class="grain"></div>
+
+<header>
+  <div class="brand">
+    <div class="drop"></div>
+    <h1>Jal<span>Vidya</span></h1>
+  </div>
+  <button class="lang-pill" id="langPill" onclick="showLangScreen()" style="display:none">
+    <span id="langPillText">Change language</span>
+  </button>
+</header>
+
+<!-- ================= LANGUAGE SELECTION ================= -->
+<section id="langScreen" class="screen active">
+  <div class="eyebrow">Rainwater Harvesting · जल संचयन</div>
+  <h2 class="hero-title">Learn to <em>catch the rain</em>,<br/>save every drop.</h2>
+  <p class="hero-sub">Curated video lessons on rainwater harvesting techniques — rooftop systems, recharge pits, check dams and more. Choose your language to begin.</p>
+  <div class="lang-grid" id="langGrid"></div>
+</section>
+
+<!-- ================= TOPIC GRID ================= -->
+<section id="topicScreen" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showLangScreen()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      <span id="backLangText">Change language</span>
+    </button>
+  </div>
+  <div class="eyebrow" id="topicEyebrow">Explore techniques</div>
+  <h2 class="section-title" id="topicTitle">Six ways to harvest the rain</h2>
+  <p class="section-sub" id="topicSub">Tap a card to watch curated videos and read about each method.</p>
+  <div class="topic-grid" id="topicGrid"></div>
+</section>
+
+<!-- ================= VIDEO SCREEN ================= -->
+<section id="videoScreen" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showTopicScreen()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      <span id="backTopicText">All techniques</span>
+    </button>
+  </div>
+  <div class="video-wrap">
+    <div>
+      <div class="video-frame" id="videoPoster" onclick="openYouTube()">
+        <div class="poster-bg" id="posterBg"></div>
+        <div class="poster-overlay">
+          <div class="poster-play">
+            <svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="poster-text">
+            <div class="poster-eyebrow" id="posterEyebrow">Playlist</div>
+            <div class="poster-title" id="posterTitle">Watch on YouTube</div>
+            <div class="poster-sub" id="posterSub">Curated videos in your language</div>
+          </div>
+          <div class="poster-rain" id="posterRain"></div>
+        </div>
+      </div>
+    </div>
+    <aside class="desc-card">
+      <div class="meta" id="videoMeta">Playlist</div>
+      <h2 id="videoTitle">Title</h2>
+      <p id="videoDesc">Description</p>
+      <div class="facts" id="videoFacts"></div>
+      <a id="videoYtLink" class="yt-link" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+        <span id="videoYtLinkText">Watch full playlist on YouTube</span>
+      </a>
+    </aside>
+  </div>
+</section>
+
+<footer>
+  <span>© JalVidya · An educational project on Rainwater Harvesting</span>
+  <span>Save water · Save future</span>
+</footer>
+
+<script>
+/* =============== RAIN ANIMATION =============== */
+(function initRain(){
+  const canvas = document.getElementById('rainCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, drops = [], splashes = [];
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    const count = Math.floor(W/5); // heavy rain density
+    drops = [];
+    for(let i=0;i<count;i++) drops.push(newDrop(true));
+  }
+  function newDrop(rand){
+    return {
+      x: Math.random()*W,
+      y: rand ? Math.random()*H : -20,
+      len: 10 + Math.random()*18,
+      speed: 9 + Math.random()*10,
+      thickness: 0.8 + Math.random()*1.2,
+      opacity: 0.35 + Math.random()*0.35
+    };
+  }
+  function addSplash(x){
+    splashes.push({x, y:H-30, r:1, life:1});
+  }
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    // drops
+    for(const d of drops){
+      ctx.strokeStyle = `rgba(120,170,200,${d.opacity})`;
+      ctx.lineWidth = d.thickness;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.len*0.15, d.y + d.len);
+      ctx.stroke();
+      d.y += d.speed;
+      d.x -= d.speed*0.15;
+      if(d.y > H-30){
+        if(Math.random() < 0.35) addSplash(d.x);
+        Object.assign(d, newDrop(false));
+      }
+    }
+    // splashes
+    for(let i=splashes.length-1; i>=0; i--){
+      const s = splashes[i];
+      ctx.strokeStyle = `rgba(120,170,200,${0.5*s.life})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.stroke();
+      s.r += 0.6; s.life -= 0.04;
+      if(s.life <= 0) splashes.splice(i,1);
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  tick();
+})();
+
+/* =============== SVG THUMBNAIL GENERATOR =============== */
+function svgThumb(id, accent){
+  const sky = '#bcd4e2';
+  const drops = Array.from({length:14}, (_,i)=>{
+    const x = (i*30 + (i%2?15:0))%400;
+    const delay = (i*0.13).toFixed(2);
+    return `<line x1="${x}" y1="0" x2="${x-6}" y2="18" stroke="#5a94b8" stroke-width="1.6" stroke-linecap="round" opacity=".85">
+              <animate attributeName="y1" from="-20" to="120" dur="0.9s" begin="${delay}s" repeatCount="indefinite"/>
+              <animate attributeName="y2" from="0" to="140" dur="0.9s" begin="${delay}s" repeatCount="indefinite"/>
+            </line>`;
+  }).join('');
+
+  let scene = '';
+  if(id==='rooftop'){
+    scene = `
+      <rect x="80" y="130" width="240" height="90" fill="#f2e6d0"/>
+      <polygon points="70,130 200,60 330,130" fill="${accent}"/>
+      <rect x="140" y="160" width="40" height="60" fill="#8a5a2b"/>
+      <rect x="220" y="160" width="30" height="30" fill="#a8c8dc"/>
+      <rect x="270" y="160" width="30" height="30" fill="#a8c8dc"/>
+      <!-- gutter + downpipe -->
+      <rect x="70" y="128" width="260" height="6" fill="#0e3b3b"/>
+      <rect x="320" y="130" width="6" height="90" fill="#0e3b3b"/>
+      <!-- tank -->
+      <rect x="300" y="200" width="50" height="30" rx="4" fill="#2b7a9b"/>
+      <ellipse cx="325" cy="200" rx="25" ry="5" fill="#3d95b5"/>`;
+  } else if(id==='rechargepit'){
+    scene = `
+      <rect x="0" y="170" width="400" height="60" fill="#c9a97a"/>
+      <path d="M120 170 L150 240 L250 240 L280 170 Z" fill="#8a5a2b"/>
+      <circle cx="170" cy="210" r="6" fill="#5a3a1a"/>
+      <circle cx="200" cy="220" r="8" fill="#4a2a10"/>
+      <circle cx="230" cy="205" r="7" fill="#5a3a1a"/>
+      <circle cx="185" cy="225" r="4" fill="#6a4020"/>
+      <circle cx="215" cy="228" r="5" fill="#6a4020"/>
+      <!-- inlet pipe -->
+      <rect x="60" y="150" width="70" height="10" fill="#0e3b3b"/>
+      <path d="M120 160 L140 175" stroke="#2b7a9b" stroke-width="3"/>`;
+  } else if(id==='checkdam'){
+    scene = `
+      <path d="M0 200 Q100 180 200 200 T400 200 L400 240 L0 240 Z" fill="${accent}"/>
+      <rect x="170" y="130" width="60" height="90" fill="#7a6a5a"/>
+      <rect x="170" y="130" width="60" height="10" fill="#0e3b3b"/>
+      <path d="M0 180 Q100 160 170 165 L170 200 Q100 200 0 210 Z" fill="#4a90a8" opacity=".8"/>
+      <path d="M230 220 Q315 235 400 230 L400 240 L230 240 Z" fill="#4a90a8" opacity=".6"/>`;
+  } else if(id==='percolation'){
+    scene = `
+      <rect x="0" y="180" width="400" height="60" fill="#c9a97a"/>
+      <ellipse cx="200" cy="180" rx="170" ry="30" fill="#2b7a9b"/>
+      <ellipse cx="200" cy="180" rx="170" ry="30" fill="none" stroke="#0e3b3b" stroke-width="2"/>
+      <ellipse cx="160" cy="175" rx="30" ry="4" fill="#a8d0e0" opacity=".7"/>
+      <ellipse cx="240" cy="182" rx="40" ry="5" fill="#a8d0e0" opacity=".6"/>
+      <!-- percolation arrows -->
+      <path d="M120 200 L120 225" stroke="#0e3b3b" stroke-width="2" stroke-dasharray="3 3"/>
+      <path d="M200 205 L200 230" stroke="#0e3b3b" stroke-width="2" stroke-dasharray="3 3"/>
+      <path d="M280 200 L280 225" stroke="#0e3b3b" stroke-width="2" stroke-dasharray="3 3"/>`;
+  } else if(id==='surface'){
+    scene = `
+      <rect x="0" y="180" width="400" height="60" fill="#a8a090"/>
+      <path d="M0 180 L400 180" stroke="#6a6050" stroke-width="2"/>
+      <!-- water flowing -->
+      <path d="M0 175 Q100 170 200 175 T400 175" stroke="#2b7a9b" stroke-width="4" fill="none"/>
+      <path d="M0 168 Q100 163 200 168 T400 168" stroke="#4a90a8" stroke-width="2" fill="none"/>
+      <!-- grate/inlet -->
+      <rect x="300" y="175" width="50" height="10" fill="#0e3b3b"/>
+      <line x1="308" y1="175" x2="308" y2="185" stroke="#c9a97a" stroke-width="1"/>
+      <line x1="318" y1="175" x2="318" y2="185" stroke="#c9a97a" stroke-width="1"/>
+      <line x1="328" y1="175" x2="328" y2="185" stroke="#c9a97a" stroke-width="1"/>
+      <line x1="338" y1="175" x2="338" y2="185" stroke="#c9a97a" stroke-width="1"/>
+      <!-- building -->
+      <rect x="40" y="120" width="80" height="60" fill="#e6b34a"/>
+      <rect x="55" y="140" width="15" height="15" fill="#a8c8dc"/>
+      <rect x="90" y="140" width="15" height="15" fill="#a8c8dc"/>`;
+  } else if(id==='farm'){
+    scene = `
+      <path d="M0 200 Q200 170 400 200 L400 240 L0 240 Z" fill="#7a9a4a"/>
+      <ellipse cx="200" cy="200" rx="110" ry="25" fill="#2b7a9b"/>
+      <ellipse cx="200" cy="200" rx="110" ry="25" fill="none" stroke="#0e3b3b" stroke-width="2"/>
+      <ellipse cx="170" cy="197" rx="20" ry="3" fill="#a8d0e0" opacity=".8"/>
+      <!-- crops -->
+      <g fill="#4a7a2a">
+        <path d="M40 200 L45 175 L50 200 Z"/><path d="M60 200 L65 178 L70 200 Z"/>
+        <path d="M330 200 L335 175 L340 200 Z"/><path d="M350 200 L355 178 L360 200 Z"/>
+      </g>
+      <!-- sun -->
+      <circle cx="340" cy="60" r="20" fill="#e6b34a"/>`;
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240">
+    <defs>
+      <linearGradient id="sky-${id}" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="${sky}"/>
+        <stop offset="100%" stop-color="#e6eef2"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="240" fill="url(#sky-${id})"/>
+    ${drops}
+    ${scene}
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+/* =============== TRANSLATIONS =============== */
+const LANGS = [
+  { code:'en', native:'English',   en:'English',   query:'rainwater harvesting explained' },
+  { code:'hi', native:'हिन्दी',      en:'Hindi',     query:'वर्षा जल संचयन' },
+  { code:'ta', native:'தமிழ்',      en:'Tamil',     query:'மழை நீர் சேமிப்பு' },
+  { code:'te', native:'తెలుగు',     en:'Telugu',    query:'వర్షపు నీటి సంరక్షణ' },
+  { code:'bn', native:'বাংলা',       en:'Bengali',   query:'বৃষ্টির জল সংরক্ষণ' },
+  { code:'mr', native:'मराठी',      en:'Marathi',   query:'पावसाचे पाणी संकलन' }
+];
+
+const UI = {
+  en:{ change:'Change language', all:'All techniques', eyebrow:'Explore techniques',
+       title:'Six ways to harvest the rain', sub:'Tap a card to watch curated videos and read about each method.',
+       playlistTag:'Playlist', watchYt:'Watch full playlist on YouTube' },
+  hi:{ change:'भाषा बदलें', all:'सभी तकनीकें', eyebrow:'तकनीकें देखें',
+       title:'वर्षा जल संचयन के छह तरीके', sub:'किसी भी कार्ड को दबाएँ और वीडियो एवं विवरण देखें।',
+       playlistTag:'प्लेलिस्ट', watchYt:'YouTube पर पूरी प्लेलिस्ट देखें' },
+  ta:{ change:'மொழியை மாற்று', all:'அனைத்து முறைகள்', eyebrow:'முறைகளைப் பாருங்கள்',
+       title:'மழை நீர் சேமிப்பின் ஆறு வழிகள்', sub:'ஒரு அட்டையை அழுத்தி வீடியோக்களையும் விளக்கத்தையும் காணுங்கள்.',
+       playlistTag:'பிளேலிஸ்ட்', watchYt:'YouTube-இல் முழு பிளேலிஸ்ட் பார்க்க' },
+  te:{ change:'భాషను మార్చండి', all:'అన్ని పద్ధతులు', eyebrow:'పద్ధతులను చూడండి',
+       title:'వర్షపు నీటిని సంరక్షించే ఆరు మార్గాలు', sub:'కార్డ్‌పై క్లిక్ చేసి వీడియోలు, వివరణ చూడండి.',
+       playlistTag:'ప్లేలిస్ట్', watchYt:'YouTubeలో పూర్తి ప్లేలిస్ట్ చూడండి' },
+  bn:{ change:'ভাষা পরিবর্তন', all:'সব কৌশল', eyebrow:'কৌশলগুলি দেখুন',
+       title:'বৃষ্টির জল সংরক্ষণের ছয়টি উপায়', sub:'একটি কার্ডে ক্লিক করে ভিডিও ও বিবরণ দেখুন।',
+       playlistTag:'প্লেলিস্ট', watchYt:'YouTube-এ সম্পূর্ণ প্লেলিস্ট দেখুন' },
+  mr:{ change:'भाषा बदला', all:'सर्व पद्धती', eyebrow:'पद्धती पहा',
+       title:'पावसाचे पाणी साठवण्याचे सहा मार्ग', sub:'कार्डवर क्लिक करून व्हिडिओ आणि माहिती पहा.',
+       playlistTag:'प्लेलिस्ट', watchYt:'YouTube वर पूर्ण प्लेलिस्ट पहा' }
+};
+
+/* Each topic has: id, theme color, thumbnail image, background image, translations, search query */
+const TOPICS = [
+  {
+    id:'rooftop',
+    accent:'#2b7a9b',
+    thumb:'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=70',
+    bg:'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1800&q=70',
+    query:'rooftop rainwater harvesting system',
+    tag:'ROOFTOP',
+    t:{
+      en:{name:'Rooftop Harvesting', desc:'Capture rain falling on the roof and channel it through gutters and downpipes into storage tanks or recharge structures.',
+          facts:['Ideal for homes, schools and offices','A 100 m² roof can capture ~85,000 L per year (in 1000 mm rainfall)','First-flush diverter keeps water clean']},
+      hi:{name:'छत आधारित संचयन', desc:'छत पर गिरने वाला वर्षा जल नालियों और पाइप के माध्यम से टंकियों या रिचार्ज संरचनाओं में एकत्रित किया जाता है।',
+          facts:['घर, विद्यालय, कार्यालय के लिए उपयुक्त','100 वर्ग मीटर छत लगभग 85,000 लीटर/वर्ष एकत्र कर सकती है','फर्स्ट-फ्लश डायवर्टर पानी को स्वच्छ रखता है']},
+      ta:{name:'கூரை மழை நீர் சேமிப்பு', desc:'கூரையில் விழும் மழை நீரை பைப் மூலம் தொட்டியில் அல்லது நிலத்தடி மறுநிரப்பலுக்கு அனுப்புகிறது.',
+          facts:['வீடு, பள்ளி, அலுவலகங்களுக்கு ஏற்றது','100 சதுர மீட்டர் கூரையில் ஆண்டுக்கு ~85,000 லிட்டர்','முதல்-ஓட்ட வடிகட்டி நீரை சுத்தமாக்கும்']},
+      te:{name:'పైకప్పు వర్ష నీటి సంరక్షణ', desc:'పైకప్పుపై పడే వర్షపు నీటిని పైపుల ద్వారా ట్యాంకులలో లేదా భూగర్భ రీచార్జికి పంపిస్తారు.',
+          facts:['ఇళ్లు, పాఠశాలలకు అనువైనది','100 చ.మీ. పైకప్పు ~85,000 లీ./సం. సేకరించగలదు','ఫస్ట్-ఫ్లష్ డైవర్టర్ నీటిని శుభ్రంగా ఉంచుతుంది']},
+      bn:{name:'ছাদ থেকে জল সংগ্রহ', desc:'ছাদে পড়া বৃষ্টির জল পাইপের মাধ্যমে ট্যাঙ্কে বা রিচার্জ কাঠামোতে নিয়ে যাওয়া হয়।',
+          facts:['ঘর, স্কুলের জন্য উপযোগী','১০০ বর্গমিটার ছাদ ~৮৫,০০০ লি./বছর সংগ্রহ করে','ফার্স্ট-ফ্লাশ জল পরিষ্কার রাখে']},
+      mr:{name:'छतावरील पाणी संकलन', desc:'छतावर पडणारे पावसाचे पाणी पन्हळ व पाईपमधून टाकीत किंवा भूजल पुनर्भरणासाठी वापरले जाते.',
+          facts:['घर, शाळा, कार्यालयासाठी उपयुक्त','१०० चौ.मी. छत ~८५,००० लि./वर्ष गोळा करू शकते','फर्स्ट-फ्लश डायव्हर्टर पाणी स्वच्छ ठेवतो']}
+    }
+  },
+  {
+    id:'rechargepit',
+    accent:'#8a5a2b',
+    thumb:'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1200&q=70',
+    bg:'https://images.unsplash.com/photo-1500496733680-167c3610418b?auto=format&fit=crop&w=1800&q=70',
+    query:'groundwater recharge pit construction',
+    tag:'RECHARGE PIT',
+    t:{
+      en:{name:'Recharge Pit', desc:'A dug pit filled with pebbles, gravel and sand that lets rainwater percolate deep into the ground and recharge the aquifer.',
+          facts:['Typical size 1–2 m wide, 2–3 m deep','Uses layers of sand, gravel & boulders','Best in areas with permeable soil']},
+      hi:{name:'रिचार्ज पिट', desc:'रेत, बजरी और पत्थर से भरा हुआ गड्ढा जो वर्षा जल को धरती में गहराई तक पहुँचाकर भूजल रिचार्ज करता है।',
+          facts:['सामान्य आकार 1–2 मी. चौड़ा, 2–3 मी. गहरा','रेत, बजरी और बड़े पत्थरों की परतें','पारगम्य मिट्टी में सर्वोत्तम']},
+      ta:{name:'மறுநிரப்பல் குழி', desc:'மணல், சரளை, கற்கள் நிரப்பப்பட்ட குழி மழை நீரை நிலத்தடியில் ஊடுருவச் செய்து நிலத்தடி நீரை நிரப்புகிறது.',
+          facts:['1–2 மீ அகலம், 2–3 மீ ஆழம்','மணல், சரளை, பாறை அடுக்குகள்','ஊடுருவும் மண்ணுக்கு சிறந்தது']},
+      te:{name:'రీచార్జ్ పిట్', desc:'ఇసుక, రాళ్లు, గులకరాళ్లతో నింపిన గుంత వర్షపు నీటిని భూమిలోకి పంపి భూగర్భ జలాలను నింపుతుంది.',
+          facts:['1–2 మీ. వెడల్పు, 2–3 మీ. లోతు','ఇసుక, గులక, రాళ్ల పొరలు','పారగమ్య నేలలో ఉత్తమం']},
+      bn:{name:'রিচার্জ পিট', desc:'বালি, নুড়ি ও পাথরে ভরা গর্ত বৃষ্টির জলকে মাটির গভীরে পাঠিয়ে ভূগর্ভস্থ জল পূরণ করে।',
+          facts:['১–২ মি চওড়া, ২–৩ মি গভীর','বালি, নুড়ি, পাথরের স্তর','প্রবেশ্য মাটিতে সর্বোৎকৃষ্ট']},
+      mr:{name:'रिचार्ज खड्डा', desc:'वाळू, खडी व दगडांनी भरलेला खड्डा पावसाचे पाणी जमिनीत खोलवर पाठवून भूजल पुनर्भरण करतो.',
+          facts:['१–२ मी रुंद, २–३ मी खोल','वाळू, खडी, दगडांचे थर','पारगम्य मातीत उत्तम']}
+    }
+  },
+  {
+    id:'checkdam',
+    accent:'#3d6b4f',
+    thumb:'https://images.unsplash.com/photo-1500673922987-e212871fec22?auto=format&fit=crop&w=1200&q=70',
+    bg:'https://images.unsplash.com/photo-1444492156244-9dd68d5cd2c1?auto=format&fit=crop&w=1800&q=70',
+    query:'check dam construction rainwater',
+    tag:'CHECK DAM',
+    t:{
+      en:{name:'Check Dam', desc:'A small barrier built across a seasonal stream that slows runoff, traps sediment, and recharges groundwater upstream.',
+          facts:['Built across gullies and streams','Reduces soil erosion downstream','Community-scale water security']},
+      hi:{name:'चेक डैम', desc:'मौसमी नाले पर बना छोटा बाँध जो पानी की गति धीमी करता है, गाद रोकता है और भूजल रिचार्ज करता है।',
+          facts:['नालों और झरनों पर बनाया जाता है','मिट्टी का कटाव कम करता है','सामुदायिक जल सुरक्षा']},
+      ta:{name:'செக் டேம்', desc:'மௌசம் ஓடையை குறுக்கே கட்டப்படும் சிறிய அணை நீர் ஓட்டத்தை மெதுவாக்கி, நிலத்தடி நீரை நிரப்புகிறது.',
+          facts:['ஓடைகள் மீது கட்டப்படும்','மண் அரிப்பை குறைக்கும்','சமூக அளவிலான நீர் பாதுகாப்பு']},
+      te:{name:'చెక్ డ్యామ్', desc:'కాలువపై కట్టిన చిన్న ఆనకట్ట నీటి వేగాన్ని తగ్గించి, భూగర్భ జలాలను రీచార్జ్ చేస్తుంది.',
+          facts:['కాలువలపై నిర్మిస్తారు','నేల కోతను తగ్గిస్తుంది','సమూహ నీటి భద్రత']},
+      bn:{name:'চেক ড্যাম', desc:'মৌসুমী নদীর উপর নির্মিত ছোট বাঁধ জলপ্রবাহ ধীর করে ও ভূগর্ভস্থ জল রিচার্জ করে।',
+          facts:['খাল ও নালার উপর নির্মিত','মাটির ক্ষয় কমায়','সম্প্রদায় স্তরে জল নিরাপত্তা']},
+      mr:{name:'चेक डॅम', desc:'हंगामी नाल्यावर बांधलेला लहान बंधारा पाण्याचा वेग कमी करून भूजल पुनर्भरण करतो.',
+          facts:['नाल्यांवर बांधले जाते','मातीची धूप कमी करते','सामुदायिक जलसुरक्षा']}
+    }
+  },
+  {
+    id:'percolation',
+    accent:'#0e3b3b',
+    thumb:'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=70',
+    bg:'https://images.unsplash.com/photo-1441829266145-6d4bfb7a3dee?auto=format&fit=crop&w=1800&q=70',
+    query:'percolation tank rainwater harvesting',
+    tag:'PERCOLATION TANK',
+    t:{
+      en:{name:'Percolation Tank', desc:'A large man-made reservoir on porous soil that allows stored rainwater to slowly percolate and replenish underground aquifers.',
+          facts:['Ideal for rural landscapes','Stores 1000s of m³ of water','Recharges wells and borewells nearby']},
+      hi:{name:'परकोलेशन टैंक', desc:'पारगम्य मिट्टी पर बना बड़ा जलाशय जिसमें एकत्र वर्षा जल धीरे-धीरे रिसकर भूजल भरता है।',
+          facts:['ग्रामीण क्षेत्रों के लिए उपयुक्त','हजारों घन मीटर पानी','आस-पास के कुओं को रिचार्ज करता है']},
+      ta:{name:'கசிவு தொட்டி', desc:'ஊடுருவும் மண்ணில் அமைந்த பெரிய நீர்த்தேக்கம் மழை நீரை மெதுவாக நிலத்தடிக்கு அனுப்புகிறது.',
+          facts:['கிராமப்புற நிலப்பரப்புகளுக்கு ஏற்றது','ஆயிரக்கணக்கான கன மீ நீர்','அருகிலுள்ள கிணறுகளை நிரப்பும்']},
+      te:{name:'పర్కొలేషన్ ట్యాంక్', desc:'పారగమ్య నేలపై నిర్మించిన పెద్ద జలాశయం వర్షపు నీటిని నెమ్మదిగా భూమిలోకి పంపిస్తుంది.',
+          facts:['గ్రామీణ ప్రాంతాలకు అనువైనది','వేల ఘనపు మీటర్ల నీరు','సమీప బావులను రీచార్జ్ చేస్తుంది']},
+      bn:{name:'পার্কোলেশন ট্যাঙ্ক', desc:'প্রবেশ্য মাটিতে তৈরি বড় জলাধার সঞ্চিত বৃষ্টির জল ধীরে ভূগর্ভে প্রবেশ করায়।',
+          facts:['গ্রামীণ অঞ্চলের জন্য উপযোগী','হাজার হাজার ঘনমিটার জল','নিকটবর্তী কূপ রিচার্জ করে']},
+      mr:{name:'पर्कोलेशन टँक', desc:'पारगम्य मातीवरील मोठा जलाशय पावसाचे पाणी हळूहळू जमिनीत मुरवून भूजल पुनर्भरण करतो.',
+          facts:['ग्रामीण भागासाठी योग्य','हजारो घन मीटर पाणी','जवळील विहिरी पुनर्भरण करते']}
+    }
+  },
+  {
+    id:'surface',
+    accent:'#b3623a',
+    thumb:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=70',
+    bg:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=70',
+    query:'surface runoff rainwater harvesting',
+    tag:'SURFACE RUNOFF',
+    t:{
+      en:{name:'Surface Runoff Harvesting', desc:'Collects rainwater running over the ground surface — from roads, parks and open land — into ponds, tanks or recharge structures.',
+          facts:['Best for urban and semi-urban areas','Requires silt traps and filters','Feeds ponds, lakes, and recharge wells']},
+      hi:{name:'सतही अपवाह संचयन', desc:'सड़कों, मैदानों और खुली भूमि पर बहते वर्षा जल को तालाबों, टंकियों या रिचार्ज संरचनाओं में संग्रहित करता है।',
+          facts:['शहरी क्षेत्रों के लिए उपयुक्त','सिल्ट ट्रैप और फ़िल्टर आवश्यक','तालाबों और कुओं को भरता है']},
+      ta:{name:'மேற்பரப்பு ஓட்ட சேமிப்பு', desc:'சாலைகள், பூங்காக்கள் மற்றும் திறந்த நிலத்தில் ஓடும் மழை நீரை குளங்கள் அல்லது தொட்டிகளில் சேமிக்கிறது.',
+          facts:['நகர்ப்புற பகுதிகளுக்கு ஏற்றது','சில்ட் டிராப்/வடிகட்டி தேவை','குளம், கிணற்றை நிரப்பும்']},
+      te:{name:'ఉపరితల ప్రవాహ సేకరణ', desc:'రోడ్లు, ఖాళీ స్థలాలపై ప్రవహించే నీటిని చెరువులు, ట్యాంకులలో సేకరిస్తారు.',
+          facts:['పట్టణ ప్రాంతాలకు అనువైనది','సిల్ట్ ట్రాప్, ఫిల్టర్ అవసరం','చెరువులు, బావులను నింపుతుంది']},
+      bn:{name:'ভূপৃষ্ঠ প্রবাহ সংগ্রহ', desc:'রাস্তা, মাঠ থেকে বয়ে যাওয়া বৃষ্টির জল পুকুর ও ট্যাঙ্কে সংগ্রহ করা হয়।',
+          facts:['শহুরে এলাকার জন্য উপযোগী','সিল্ট ট্র্যাপ ও ফিল্টার প্রয়োজন','পুকুর ও কূপ পূরণ করে']},
+      mr:{name:'भूपृष्ठीय प्रवाह संकलन', desc:'रस्ते व मोकळ्या जमिनीवरून वाहणारे पाणी तलाव, टाक्यांत साठवले जाते.',
+          facts:['शहरी भागासाठी उपयुक्त','सिल्ट ट्रॅप व फिल्टर आवश्यक','तलाव, विहिरींना पाणी पुरवते']}
+    }
+  },
+  {
+    id:'farm',
+    accent:'#e6b34a',
+    thumb:'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=1200&q=70',
+    bg:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=70',
+    query:'farm pond rainwater harvesting agriculture',
+    tag:'FARM POND',
+    t:{
+      en:{name:'Farm Pond', desc:'A small on-farm pond that stores rainwater for irrigation during dry spells, reducing dependence on borewells.',
+          facts:['Boosts crop yield in dry regions','Doubles as fish farming pond','Recharges shallow aquifers']},
+      hi:{name:'खेत तालाब', desc:'खेत में बना छोटा तालाब जो शुष्क मौसम में सिंचाई के लिए वर्षा जल संग्रह करता है।',
+          facts:['सूखे क्षेत्रों में फसल बढ़ाता है','मछली पालन के लिए भी उपयोगी','उथले जलभृत को रिचार्ज करता है']},
+      ta:{name:'பண்ணை குளம்', desc:'விவசாய நிலத்தில் அமைந்த சிறு குளம் வறட்சி நேரத்தில் நீர்ப்பாசனத்திற்கு நீரை சேமிக்கிறது.',
+          facts:['வறண்ட பகுதிகளில் விளைச்சலை அதிகரிக்கும்','மீன் வளர்ப்புக்கும் ஏற்றது','மேற்பரப்பு நீரை நிரப்பும்']},
+      te:{name:'ఫార్మ్ పాండ్', desc:'పంట పొలంలో నిర్మించిన చిన్న చెరువు ఎండాకాలంలో నీటిపారుదలకు నీటిని నిల్వ చేస్తుంది.',
+          facts:['పంట దిగుబడిని పెంచుతుంది','చేపల పెంపకానికి కూడా ఉపయోగం','నిస్సార భూగర్భ జలాలను రీచార్జ్ చేస్తుంది']},
+      bn:{name:'খামার পুকুর', desc:'কৃষি জমিতে ছোট পুকুর শুষ্ক মৌসুমে সেচের জন্য বৃষ্টির জল ধরে রাখে।',
+          facts:['শুষ্ক অঞ্চলে ফলন বাড়ায়','মাছ চাষেও ব্যবহৃত','অগভীর জলস্তর পূরণ করে']},
+      mr:{name:'शेततळे', desc:'शेतात बांधलेला लहान तलाव कोरड्या हंगामात सिंचनासाठी पावसाचे पाणी साठवतो.',
+          facts:['कोरड्या भागात उत्पादन वाढते','मत्स्यशेतीसाठी उपयुक्त','उथळ भूजल पुनर्भरण करते']}
+    }
+  }
+];
+
+/* =============== STATE =============== */
+let currentLang = 'en';
+
+/* =============== RENDER =============== */
+function renderLangGrid(){
+  const g = document.getElementById('langGrid');
+  g.innerHTML = LANGS.map(l => `
+    <div class="lang-card" data-testid="lang-card-${l.code}" onclick="selectLanguage('${l.code}')">
+      <div class="native">${l.native}</div>
+      <div class="en">${l.en}</div>
+      <div class="arrow">→</div>
+    </div>
+  `).join('');
+}
+
+function renderTopics(){
+  const ui = UI[currentLang];
+  document.getElementById('topicEyebrow').textContent = ui.eyebrow;
+  document.getElementById('topicTitle').textContent = ui.title;
+  document.getElementById('topicSub').textContent = ui.sub;
+  document.getElementById('backLangText').textContent = ui.change;
+  document.getElementById('backTopicText').textContent = ui.all;
+  document.getElementById('langPillText').textContent = ui.change;
+
+  const g = document.getElementById('topicGrid');
+  g.innerHTML = TOPICS.map(tp => {
+    const t = tp.t[currentLang];
+    return `
+      <div class="topic" data-testid="topic-card-${tp.id}" onclick="openTopic('${tp.id}')">
+        <div class="thumb" style="background-image:url(&quot;${svgThumb(tp.id, tp.accent)}&quot;)">
+          <div class="play">
+            <svg viewBox="0 0 24 24" fill="${tp.accent}"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+        <div class="topic-body">
+          <h3>${t.name}</h3>
+          <p>${t.desc.split(' ').slice(0,18).join(' ')}…</p>
+          <span class="tag" style="background:${tp.accent}22;color:${tp.accent}">${tp.tag}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openTopic(id){
+  fetch('/api/activity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: currentLang, topic: id }) }).catch(err => console.warn('Activity could not be saved:', err));
+  const tp = TOPICS.find(x => x.id === id);
+  const t = tp.t[currentLang];
+  const ui = UI[currentLang];
+  const langObj = LANGS.find(l => l.code === currentLang);
+  const searchQ = encodeURIComponent(`${tp.query} ${langObj.query}`);
+  const ytUrl = `https://www.youtube.com/results?search_query=${searchQ}`;
+
+  document.getElementById('videoMeta').textContent = ui.playlistTag + ' · ' + tp.tag;
+  document.getElementById('videoTitle').textContent = t.name;
+  document.getElementById('videoDesc').textContent = t.desc;
+  document.getElementById('videoFacts').innerHTML = t.facts.map(f => `<div>${f}</div>`).join('');
+  document.getElementById('videoYtLink').href = ytUrl;
+  document.getElementById('videoYtLinkText').textContent = ui.watchYt;
+
+  // Update the poster
+  document.getElementById('posterBg').style.backgroundImage = `url("${svgThumb(tp.id, tp.accent)}")`;
+  document.getElementById('posterEyebrow').textContent = ui.playlistTag + ' · ' + tp.tag;
+  document.getElementById('posterTitle').textContent = t.name;
+  document.getElementById('posterSub').textContent = ui.watchYt;
+  document.getElementById('videoPoster').dataset.href = ytUrl;
+
+  setBackground(tp.bg, tp.accent);
+  showScreen('videoScreen');
+}
+function openYouTube(){
+  const url = document.getElementById('videoPoster').dataset.href;
+  if(url) window.open(url, '_blank', 'noopener');
+}
+
+/* =============== BACKGROUND THEMING =============== */
+function setBackground(url, accent){
+  const img = document.getElementById('bgImage');
+  const layer = document.getElementById('bgLayer');
+  if(url){
+    img.style.backgroundImage = `url('${url}')`;
+    img.classList.add('show');
+    layer.style.background = `
+      radial-gradient(900px 600px at 15% 0%, ${accent}22 0%, transparent 60%),
+      radial-gradient(900px 700px at 110% 20%, ${accent}18 0%, transparent 55%),
+      linear-gradient(180deg,#f7f2e8 0%,#eee6d4 100%)`;
+  } else {
+    img.classList.remove('show');
+    layer.style.background = `
+      radial-gradient(1200px 700px at 15% -10%, #cfe6d7 0%, transparent 55%),
+      radial-gradient(900px 700px at 110% 10%, #cfe0ea 0%, transparent 55%),
+      linear-gradient(180deg,#f7f2e8 0%,#eee6d4 100%)`;
+  }
+}
+
+/* =============== NAVIGATION =============== */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showLangScreen(){
+  document.getElementById('langPill').style.display = 'none';
+  setBackground(null,null);
+  showScreen('langScreen');
+}
+function showTopicScreen(){
+  setBackground(null,null);
+  showScreen('topicScreen');
+}
+function selectLanguage(code){
+  fetch('/api/activity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: code, topic: null }) }).catch(err => console.warn('Activity could not be saved:', err));
+  currentLang = code;
+  document.documentElement.setAttribute('lang', code);
+  document.getElementById('langPill').style.display = 'inline-block';
+  renderTopics();
+  showScreen('topicScreen');
+}
+
+/* =============== INIT =============== */
+renderLangGrid();
+</script>
+</body>
+</html>
+
