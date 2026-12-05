@@ -811,7 +811,47 @@ function openTopic(id){
   const ui = UI[currentLang];
   const langObj = LANGS.find(l => l.code === currentLang);
   const searchQ = encodeURIComponent(`${tp.query} ${langObj.query}`);
-  const ytUrl = `https://www.youtube.com/results?search_query=${searchQ}`;
+
+  // Direct Hindi-language videos supplied for each rainwater harvesting method.
+  const HINDI_VIDEO_URLS = {
+    rooftop: 'https://youtu.be/tneGg1tcemg?feature=shared',
+    rechargepit: 'https://youtu.be/j-rAoL8ubeg?si=YHLQAWQYzgmSuZE0',
+    checkdam: 'https://youtu.be/NEt8Y6Pd5F0?si=IufnamFl0d1Y6TGd',
+    percolation: 'https://youtube.com/shorts/hxdcUuANLOs?si=arCil_c89av1ktpG',
+    surface: 'https://youtu.be/g4VdZlFw-0E?si=Is-DKB8jyWDB_n64',
+    farm: 'https://youtube.com/shorts/k_8SEW7H9Cs?si=xCaoZs_NScwMLg95'
+  };
+
+  // Direct English-language videos supplied by the user.
+  // Percolation Tank was not included, so it keeps the existing search behavior.
+  const ENGLISH_VIDEO_URLS = {
+    rooftop: 'https://www.youtube.com/watch?v=q8NS3vEmaC4',
+    rechargepit: 'https://www.youtube.com/watch?v=lWPjEMBnrDw',
+    checkdam: 'https://youtu.be/hy_zDXGvhP8?si=h3T1tgncQYfWvjJv',
+    surface: 'https://youtu.be/bf6p_45TmiE?si=jjPNZ6o4hkH6qb6y',
+    farm: 'https://youtu.be/k-jhzH41q-s?si=4h0XxLA-2JAAxeSQ'
+  };
+
+  // Direct Tamil-language videos supplied by the user.
+  const TAMIL_VIDEO_URLS = {
+    rooftop: 'https://www.youtube.com/watch?v=_cAliieXiq8',
+    percolation: 'https://www.youtube.com/watch?v=p5buuSDFbkE'
+  };
+
+  // Direct Marathi-language videos supplied by the user.
+  const MARATHI_VIDEO_URLS = {
+    rooftop: 'https://youtu.be/iSV9wn5l5uw?feature=shared'
+  };
+
+  const ytUrl = currentLang === 'hi' && HINDI_VIDEO_URLS[id]
+    ? HINDI_VIDEO_URLS[id]
+    : currentLang === 'en' && ENGLISH_VIDEO_URLS[id]
+      ? ENGLISH_VIDEO_URLS[id]
+      : currentLang === 'ta' && TAMIL_VIDEO_URLS[id]
+        ? TAMIL_VIDEO_URLS[id]
+        : currentLang === 'mr' && MARATHI_VIDEO_URLS[id]
+          ? MARATHI_VIDEO_URLS[id]
+          : `https://www.youtube.com/results?search_query=${searchQ}`;
 
   document.getElementById('videoMeta').textContent = ui.playlistTag + ' · ' + tp.tag;
   document.getElementById('videoTitle').textContent = t.name;
